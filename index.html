@@ -1,271 +1,429 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <title>Humanize Texto</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
-
-    body {
-      margin: 0;
-      font-family: 'Poppins', sans-serif;
-      background: linear-gradient(135deg, #1a1a1a, #3b005a);
-      color: #fff;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    header {
-      width: 100%;
-      padding: 15px;
-      background: rgba(0,0,0,0.7);
-      font-size: 22px;
-      font-weight: bold;
-      color: #ff005a;
-      text-shadow: 1px 1px 3px #000;
-    }
-
-    h1 {
-      font-size: 48px;
-      margin-top: 20px;
-      color: #ff00ff;
-      text-shadow: 0 0 10px #ff00ff;
-    }
-
-    #painelIA {
-      margin-top: 20px;
-      padding: 15px;
-      border-radius: 10px;
-      width: 80%;
-      max-width: 800px;
-      font-size: 20px;
-      font-weight: 600;
-      transition: 0.3s;
-      background: rgba(255,255,255,0.1);
-    }
-
-    textarea {
-      width: 80%;
-      max-width: 800px;
-      height: 200px;
-      margin-top: 20px;
-      border-radius: 10px;
-      border: none;
-      padding: 10px;
-      font-size: 16px;
-      resize: vertical;
-      outline: none;
-    }
-
-    button {
-      margin-top: 20px;
-      padding: 15px 30px;
-      border: none;
-      border-radius: 10px;
-      background: #6a0dad;
-      color: #fff;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.3s;
-    }
-
-    button:hover:not(:disabled) {
-      transform: scale(1.05);
-      background: #8b00ff;
-    }
-
-    button:disabled {
-      background: gray;
-      cursor: not-allowed;
-    }
-
-    #resultado {
-      display: none;
-      width: 80%;
-      max-width: 800px;
-      background: rgba(0,0,0,0.6);
-      margin-top: 30px;
-      padding: 20px;
-      border-radius: 10px;
-      text-align: left;
-      line-height: 1.6;
-      font-size: 18px;
-      white-space: pre-wrap;
-    }
-
-    #creditos {
-      position: fixed;
-      bottom: 10px;
-      right: 10px;
-      font-size: 14px;
-      color: #ddd;
-    }
-
-    #verificacao {
-      margin-top: 30px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      justify-content: center;
-    }
-
-    #verificacao input {
-      width: 25px;
-      height: 25px;
-      cursor: pointer;
-    }
-
-    #mensagem {
-      margin-top: 15px;
-      font-size: 16px;
-      color: #ffd700;
-    }
-
-    .verde { background: rgba(0,255,0,0.2); border: 2px solid lime; }
-    .amarelo { background: rgba(255,255,0,0.2); border: 2px solid yellow; }
-    .vermelho { background: rgba(255,0,0,0.2); border: 2px solid red; }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SPay Bank — Simulado (IsPay)</title>
+<style>
+  :root{
+    --bg:#0f1724; --card:#0b1220; --accent:#7c3aed; --accent2:#06b6d4;
+    --muted:#9aa4b2; --glass: rgba(255,255,255,0.03);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:linear-gradient(180deg,#071022 0%, #071a2e 100%); color:#e6eef6; min-height:100vh; display:flex; align-items:flex-start; justify-content:center; padding:28px;}
+  .wrap{width:980px; max-width:96%; margin:18px auto;}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+  .logo{background:linear-gradient(135deg,var(--accent),var(--accent2));width:56px;height:56px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  h1{margin:0;font-size:20px}
+  .grid{display:grid;grid-template-columns:320px 1fr; gap:14px}
+  .card{background:var(--card); padding:14px;border-radius:12px;box-shadow: 0 6px 18px rgba(2,6,23,0.6); border:1px solid rgba(255,255,255,0.03)}
+  input, button, select, textarea{width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+  button{cursor:pointer;background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;color:white;font-weight:600}
+  small{color:var(--muted)}
+  .muted{color:var(--muted)}
+  .balance{font-size:28px;font-weight:700;margin-top:10px}
+  .inline{display:flex;gap:8px}
+  .ads{display:flex;gap:8px;flex-direction:column}
+  .ad{background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:10px;border-radius:8px;text-align:center}
+  ul{padding-left:18px;margin:8px 0}
+  footer{margin-top:18px;color:var(--muted);text-align:center;font-size:13px}
+  .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:var(--glass);font-size:13px;border:1px solid rgba(255,255,255,0.02)}
+  .small-note{font-size:13px;color:var(--muted);margin-top:6px}
+  .success{background:rgba(34,197,94,0.12);color:#bbf7d0;padding:8px;border-radius:8px;margin:8px 0}
+  .danger{background:rgba(239,68,68,0.08);color:#fecaca;padding:8px;border-radius:8px;margin:8px 0}
+  .center{text-align:center}
+  .qr{background:white;padding:10px;border-radius:8px;color:#071022;width:160px;height:160px;display:flex;align-items:center;justify-content:center;margin:8px auto;font-weight:700}
+  .flex{display:flex;gap:8px;align-items:center}
+  .flex-col{display:flex;flex-direction:column;gap:8px}
+  @media(max-width:820px){ .grid{grid-template-columns:1fr; } .logo{width:46px;height:46px} .balance{font-size:22px}}
+</style>
 </head>
 <body>
+<div class="wrap">
+  <header>
+    <div class="logo">SP</div>
+    <div>
+      <h1>SPay Bank — protótipo educativo</h1>
+      <small class="muted">Simulador de PIX, cofrinho e investimento — tudo local (localStorage)</small>
+    </div>
+  </header>
 
-  <header id="statusIA">Analisador de IA 🧠</header>
-  <h1>Humanize Texto</h1>
+  <div class="grid">
+    <!-- left column: auth / wallet -->
+    <div class="card" id="left">
+      <div id="auth-box">
+        <h3>Entrar / Registrar</h3>
+        <input id="name" placeholder="Nome (para registrar)" />
+        <input id="email" placeholder="Email (ex: voce@mail.com)" />
+        <input id="password" type="password" placeholder="Senha" />
+        <div class="inline" style="margin-top:8px">
+          <button id="btn-register">Registrar</button>
+          <button id="btn-login" style="background:linear-gradient(90deg,#0ea5a3,#06b6d4)">Entrar</button>
+        </div>
+        <div id="auth-msg" class="small-note"></div>
+        <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)">
+        <div class="small-note">Demonstração: dados salvos somente no seu navegador.</div>
+      </div>
 
-  <div id="painelIA">⚙️ Aguardando texto...</div>
+      <div id="wallet-box" style="display:none">
+        <div class="flex-col">
+          <div class="flex">
+            <div style="flex:1">
+              <div class="muted">Saldo disponível</div>
+              <div class="balance" id="saldo">R$ 0,00</div>
+              <div class="muted small-note">Cofrinho: <span id="cof-amt">R$ 0,00</span> • Investimento: <span id="inv-amt">R$ 0,00</span></div>
+            </div>
+            <div style="width:110px">
+              <div class="pill center">Usuário</div>
+              <div id="user-email" style="margin-top:8px;font-size:13px;color:var(--muted)"></div>
+            </div>
+          </div>
 
-  <textarea id="textoIA" placeholder="Cole aqui o texto gerado pela IA..."></textarea><br>
+          <div style="margin-top:10px">
+            <input id="deposit-amount" placeholder="Depositar (simulado) — ex: 100" />
+            <button id="btn-deposit">Depositar (simulado)</button>
+          </div>
 
-  <div id="verificacao">
-    <input type="checkbox" id="checkHumano">
-    <label for="checkHumano">✅ Eu sou humano</label>
+          <div style="margin-top:8px" class="small-note">
+            <button id="btn-logout" style="background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)">Sair</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- right column: main actions -->
+    <div>
+      <div class="card">
+        <h3>Enviar PIX (simulado)</h3>
+        <div class="flex">
+          <select id="bank-select"></select>
+          <input id="to-key" placeholder="Chave PIX (e-mail/telefone/EVP)" style="flex:1" />
+          <input id="transfer-amount" placeholder="Valor" style="width:120px" />
+          <button id="btn-transfer" style="width:170px">Enviar PIX</button>
+        </div>
+        <div class="small-note">As transferências ficam <b>pendentes</b> e confirmam em ~10 minutos (simulado). Você só pode enviar para bancos permitidos.</div>
+        <div id="transfers-area" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>Cofrinho — resgate a qualquer momento</h3>
+        <div class="flex">
+          <input id="cof-amount" placeholder="Valor para cofrinho" />
+          <button id="btn-cof-dep">Colocar</button>
+          <button id="btn-cof-wit" style="background:linear-gradient(90deg,#ef4444,#fb7185)">Resgatar</button>
+        </div>
+        <div class="small-note">Rendimento configurado para 100% do CDI (simulado). Juros aplicados no saque com base no tempo decorrido.</div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>Investimento — bloqueado por 2 anos</h3>
+        <div class="flex">
+          <input id="inv-input" placeholder="Valor para investimento (2 anos)" />
+          <button id="btn-invest">Investir 2 anos</button>
+          <button id="btn-redeem" style="background:linear-gradient(90deg,#a78bfa,#7c3aed)">Resgatar</button>
+        </div>
+        <div class="small-note">Simulação: ganho maior ao fim dos 2 anos. Você pode criar investimentos e resgatá-los apenas após o prazo.</div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>QR Code de Recebimento (simulado)</h3>
+        <div class="flex">
+          <input id="qr-amount" placeholder="Valor p/ QR (ex: 50)" />
+          <button id="btn-gen-qr">Gerar QR</button>
+        </div>
+        <div id="qr-out" class="center"></div>
+        <div class="small-note center">QR é apenas ilustrativo — alguém pode "pagar" inserindo a chave correspondente.</div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>Anúncios (bancos confiáveis)</h3>
+        <div class="ads">
+          <div class="ad"><strong>Nubank</strong><div class="muted">Conta digital — anúncio placeholder</div></div>
+          <div class="ad"><strong>Mercado Pago</strong><div class="muted">Soluções de pagamento — anúncio placeholder</div></div>
+        </div>
+      </div>
+
+      <footer>
+        <div style="margin-top:10px">⚠️ <small class="muted">Projeto educativo — NÃO movimenta dinheiro real. Para PIX real é necessária integração com PSPs e autorizações.</small></div>
+        <div style="margin-top:12px;font-weight:600">Guilherme Misteriso — tenho 13 anos e criei sozinho o site</div>
+      </footer>
+    </div>
   </div>
+</div>
 
-  <button id="btnAnalisar" onclick="analisarTexto()">Analisar IA</button>
-  <button id="btnHumanizar" onclick="humanizarTexto()" disabled>Humanizar Texto</button>
+<script>
+/*
+ SPay Bank — single-file client-side simulado
+ Persistência: localStorage
+ Transfer delay: ~10 minutes (CONFIGURÁVEL)
+*/
 
-  <div id="mensagem"></div>
-  <div id="resultado"></div>
+(() => {
+  const TRANSFER_DELAY_MS = 10 * 60 * 1000; // 10 minutos
+  const SIM_CDI_ANNUAL = 0.13; // 13% a.a. (usado para "100% CDI" simulado)
+  const INVEST_YIELD_FACTOR = 1.30; // +30% after 2 years (simulação)
 
-  <div id="creditos">Créditos: Guilherme Misterioso ⚡</div>
+  // Utils
+  const $ = id => document.getElementById(id);
+  const money = n => 'R$ ' + Number(n||0).toFixed(2).replace('.',',');
+  const now = () => Date.now();
 
-  <script>
-    const textarea = document.getElementById("textoIA");
-    const painelIA = document.getElementById("painelIA");
-    const btnHumanizar = document.getElementById("btnHumanizar");
-    const checkHumano = document.getElementById("checkHumano");
-    const mensagem = document.getElementById("mensagem");
-    const resultado = document.getElementById("resultado");
+  // Storage helpers
+  function loadState(){
+    return {
+      users: JSON.parse(localStorage.getItem('spay_users')||'[]'),
+      current: localStorage.getItem('spay_current') || null,
+      wallets: JSON.parse(localStorage.getItem('spay_wallets')||'{}'),
+      transfers: JSON.parse(localStorage.getItem('spay_transfers')||'[]'),
+      investments: JSON.parse(localStorage.getItem('spay_invests')||'[]')
+    };
+  }
+  function saveState(s){ 
+    localStorage.setItem('spay_users', JSON.stringify(s.users));
+    localStorage.setItem('spay_wallets', JSON.stringify(s.wallets));
+    localStorage.setItem('spay_transfers', JSON.stringify(s.transfers));
+    localStorage.setItem('spay_invests', JSON.stringify(s.investments));
+    if (s.current) localStorage.setItem('spay_current', s.current); else localStorage.removeItem('spay_current');
+  }
 
-    checkHumano.addEventListener("change", () => {
-      btnHumanizar.disabled = !checkHumano.checked;
+  let state = loadState();
+
+  // Banks allowed
+  const ALLOWED_BANKS = ['Nubank','MercadoPago','Caixa','BancoDoBrasil','Itau'];
+
+  function uid(prefix='id'){ return prefix + '_' + Math.random().toString(36).slice(2,9); }
+
+  // Auth
+  $('btn-register').addEventListener('click', () => {
+    const name = $('name').value.trim();
+    const email = $('email').value.trim().toLowerCase();
+    const pwd = $('password').value;
+    if (!email || !pwd) return setAuthMsg('Preencha email e senha', true);
+    if (state.users.find(u=>u.email===email)) return setAuthMsg('Email já cadastrado', true);
+    const user = { id: uid('u'), name: name || 'Usuário', email, pwd };
+    state.users.push(user);
+    // create wallet entry
+    state.wallets[user.id] = { balance: 0, cofrinho: 0, cofrinho_ts: now(), invests: [] };
+    state.current = user.id;
+    saveState(state);
+    setAuthMsg('Registrado! Você está logado.', false);
+    renderApp();
+  });
+
+  $('btn-login').addEventListener('click', () => {
+    const email = $('email').value.trim().toLowerCase();
+    const pwd = $('password').value;
+    const user = state.users.find(u=>u.email===email && u.pwd===pwd);
+    if (!user) return setAuthMsg('Credenciais inválidas', true);
+    state.current = user.id;
+    saveState(state);
+    setAuthMsg('Logado!', false);
+    renderApp();
+  });
+
+  $('btn-logout').addEventListener('click', () => {
+    state.current = null;
+    saveState(state);
+    renderApp();
+  });
+
+  function setAuthMsg(msg, isErr){
+    const el = $('auth-msg'); el.innerText = msg || ''; el.style.color = isErr ? '#fecaca' : '#bbf7d0';
+  }
+
+  // Deposit (sim)
+  $('btn-deposit').addEventListener('click', () => {
+    const amt = parseFloat(($('deposit-amount').value||'0').replace(',','.'));
+    if (!amt || amt <= 0) return alert('Valor inválido');
+    const w = getWallet();
+    w.balance = (w.balance||0) + amt;
+    saveState(state);
+    $('deposit-amount').value='';
+    renderApp();
+  });
+
+  // Transfers
+  function schedulePendingTransfers() {
+    // for each pending transfer, set a timeout for remaining time
+    state.transfers.forEach(t=>{
+      if (t.status === 'pending') {
+        const elapsed = now() - t.createdAt;
+        const remaining = Math.max(0, TRANSFER_DELAY_MS - elapsed);
+        if (!t._timeoutSet) {
+          t._timeoutSet = true;
+          setTimeout(() => confirmTransfer(t.id), remaining + 200); // small buffer
+        }
+      }
     });
+  }
 
-    function analisarTexto() {
-      const texto = textarea.value.trim();
-      if (!texto) {
-        mensagem.textContent = "⚠️ Por favor, cole um texto antes de analisar.";
-        return;
+  function confirmTransfer(id){
+    const t = state.transfers.find(x=>x.id===id);
+    if (!t || t.status !== 'pending') return;
+    t.status = 'confirmed';
+    t.confirmedAt = now();
+    // In real life you'd notify recipient etc. Here nothing else to do.
+    saveState(state);
+    renderTransfers();
+  }
+
+  $('btn-transfer').addEventListener('click', () => {
+    const bank = $('bank-select').value;
+    const key = $('to-key').value.trim();
+    const amt = parseFloat(($('transfer-amount').value||'0').replace(',','.'));
+    if (!bank || !ALLOWED_BANKS.includes(bank)) return alert('Banco não permitido');
+    if (!key) return alert('Informe a chave PIX de destino');
+    if (!amt || amt <= 0) return alert('Valor inválido');
+    const w = getWallet();
+    if ((w.balance||0) < amt) return alert('Saldo insuficiente');
+    // debit immediately
+    w.balance = (w.balance||0) - amt;
+    const tx = { id: uid('tx'), from: state.current, toKey: key, toBank: bank, amount: amt, status: 'pending', createdAt: now() };
+    state.transfers.unshift(tx);
+    saveState(state);
+    schedulePendingTransfers();
+    renderApp();
+    alert('Transferência iniciada (simulada). Pode levar até 10 minutos para confirmar.');
+    $('to-key').value=''; $('transfer-amount').value='';
+  });
+
+  function renderTransfers(){
+    const area = $('transfers-area');
+    const html = state.transfers.map(t => {
+      const d = new Date(t.createdAt).toLocaleString();
+      const s = t.status === 'pending' ? `<span class="pill">${t.status}</span>` : `<span class="pill" style="background:rgba(34,197,94,0.12)">confirmado</span>`;
+      return `<div style="padding:8px;border-radius:8px;margin-bottom:8px;background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00))">
+        <div style="display:flex;justify-content:space-between"><div><strong>${t.toBank}</strong> • ${t.toKey}</div><div>${money(t.amount)}</div></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">${d} • ${s}</div>
+      </div>`;
+    }).join('');
+    area.innerHTML = html || '<div class="muted small-note">Sem transferências</div>';
+  }
+
+  // Cofrinho
+  $('btn-cof-dep').addEventListener('click', () => {
+    const amt = parseFloat(($('cof-amount').value||'0').replace(',','.'));
+    if (!amt || amt <= 0) return alert('Valor inválido');
+    const w = getWallet();
+    if ((w.balance||0) < amt) return alert('Saldo insuficiente');
+    w.balance -= amt;
+    // store cofrinho as balance + timestamp for yield calculation
+    w.cofrinho = (w.cofrinho||0) + amt;
+    // we store ts to approximate yield calculation (update to now)
+    w.cofrinho_ts = now();
+    saveState(state);
+    $('cof-amount').value='';
+    renderApp();
+  });
+
+  $('btn-cof-wit').addEventListener('click', () => {
+    const amt = parseFloat(($('cof-amount').value||'0').replace(',','.'));
+    if (!amt || amt <= 0) return alert('Valor inválido');
+    const w = getWallet();
+    if ((w.cofrinho||0) < amt) return alert('Saldo no cofrinho insuficiente');
+    // calculate yield since last timestamp proportionally
+    const elapsed = now() - (w.cofrinho_ts||now());
+    const years = elapsed / (1000*60*60*24*365);
+    const yieldAmount = amt * (Math.pow(1 + SIM_CDI_ANNUAL, years) - 1);
+    const total = amt + yieldAmount;
+    // update balances
+    w.cofrinho -= amt;
+    w.balance = (w.balance||0) + total;
+    w.cofrinho_ts = now();
+    saveState(state);
+    alert('Resgate simulado: ' + money(total) + ' (inclui rendimento)');
+    $('cof-amount').value='';
+    renderApp();
+  });
+
+  // Investment
+  $('btn-invest').addEventListener('click', () => {
+    const amt = parseFloat(($('inv-input').value||'0').replace(',','.'));
+    if (!amt || amt <= 0) return alert('Valor inválido');
+    const w = getWallet();
+    if ((w.balance||0) < amt) return alert('Saldo insuficiente');
+    w.balance -= amt;
+    const invest = { id: uid('inv'), owner: state.current, amount: amt, createdAt: now(), unlockAt: now() + 2*365*24*60*60*1000, redeemed: false };
+    state.investments.push(invest);
+    // also keep total investment sum in wallet
+    w.invests = (w.invests||0) + amt;
+    saveState(state);
+    $('inv-input').value='';
+    renderApp();
+    alert('Investimento criado. Bloqueado até 2 anos depois (simulado).');
+  });
+
+  $('btn-redeem').addEventListener('click', () => {
+    const nowTs = now();
+    const mine = state.investments.filter(i=>i.owner===state.current && !i.redeemed);
+    if (!mine.length) return alert('Sem investimentos resgatáveis');
+    let any = false;
+    mine.forEach(i => {
+      if (nowTs >= i.unlockAt) {
+        i.redeemed = true;
+        const ret = i.amount * INVEST_YIELD_FACTOR;
+        const w = getWallet();
+        w.balance = (w.balance||0) + ret;
+        w.invests = Math.max(0, (w.invests||0) - i.amount);
+        any = true;
       }
+    });
+    if (!any) return alert('Nenhum investimento liberado ainda (aguarde a data de desbloqueio).');
+    saveState(state);
+    alert('Investimentos resgatados (simulação).');
+    renderApp();
+  });
 
-      painelIA.textContent = "🔍 Analisando texto...";
-      painelIA.className = "";
-      mensagem.textContent = "";
-      resultado.style.display = "none";
+  // QR
+  $('btn-gen-qr').addEventListener('click', () => {
+    const amt = parseFloat(($('qr-amount').value||'0').replace(',','.'));
+    if (!amt || amt <= 0) return alert('Valor inválido');
+    // Show a fake QR (just a box with code)
+    const code = 'QR|' + amt + '|' + (state.current || 'anon') + '|' + Math.random().toString(36).slice(2,8);
+    $('qr-out').innerHTML = `<div class="qr">${code}</div><div class="small-note">Para "pagar" cole esse código no campo de chave e envie o valor correspondente (simulação)</div>`;
+  });
 
-      setTimeout(() => {
-        const prob = Math.random();
-
-        let porcentagem = 0;
-        let mensagemIA = "";
-        let classe = "";
-
-        if (prob < 0.33) {
-          porcentagem = 0;
-          mensagemIA = "✅ Texto parece humano!";
-          classe = "verde";
-        } else if (prob < 0.66) {
-          porcentagem = 50;
-          mensagemIA = "⚠️ Texto parcialmente gerado por IA.";
-          classe = "amarelo";
-        } else {
-          porcentagem = 100;
-          mensagemIA = "🤖 Texto altamente suspeito de IA.";
-          classe = "vermelho";
-        }
-
-        painelIA.innerHTML = `${mensagemIA}<br><strong>${porcentagem}% feito por IA</strong>`;
-        painelIA.className = classe;
-        mensagem.textContent = "📊 Análise concluída!";
-      }, 1500);
+  // Helpers: wallet retrieval
+  function getWallet(){
+    if (!state.current) return null;
+    if (!state.wallets[state.current]) {
+      state.wallets[state.current] = { balance:0, cofrinho:0, cofrinho_ts: now(), invests:0 };
     }
+    return state.wallets[state.current];
+  }
 
-    function humanizarTexto() {
-      const texto = textarea.value.trim();
-      if (!texto) {
-        mensagem.textContent = "⚠️ Insira um texto antes de humanizar.";
-        return;
-      }
-
-      mensagem.textContent = "✨ Humanizando texto...";
-      resultado.style.display = "none";
-
-      setTimeout(() => {
-        let textoHumanizado = texto;
-
-        textoHumanizado = textoHumanizado
-          .replace(/\s+/g, " ")
-          .replace(/([,.!?])([^\s])/g, "$1 $2");
-
-        const trocas = {
-          "entretanto": "mas mesmo assim",
-          "portanto": "por isso",
-          "assim sendo": "então",
-          "todavia": "apesar disso",
-          "dessa forma": "de um jeito assim",
-          "pois": "porque",
-          "no entanto": "mas",
-          "é importante ressaltar": "vale lembrar",
-          "ou seja": "em outras palavras",
-          "dessa maneira": "de um jeito mais simples",
-          "além disso": "fora isso",
-          "contudo": "apesar disso",
-          "compreende-se que": "dá pra entender que"
-        };
-
-        for (let termo in trocas) {
-          const regex = new RegExp(`\\b${termo}\\b`, "gi");
-          textoHumanizado = textoHumanizado.replace(regex, trocas[termo]);
-        }
-
-        textoHumanizado = textoHumanizado
-          .replace(/\. /g, ".\n\n")
-          .replace(/, /g, ", ")
-          .replace(/\n{3,}/g, "\n\n");
-
-        const frasesExtras = [
-          "No fim das contas, é isso.",
-          "Querendo ou não, faz sentido.",
-          "E, se for ver bem, tá tudo conectado.",
-          "Mas enfim, é só um pensamento."
-        ];
-
-        if (Math.random() > 0.5) {
-          textoHumanizado += "\n\n" + frasesExtras[Math.floor(Math.random() * frasesExtras.length)];
-        }
-
-        textoHumanizado = textoHumanizado[0].toUpperCase() + textoHumanizado.slice(1).trim();
-
-        resultado.textContent = "💬 Versão humanizada:\n\n" + textoHumanizado;
-        resultado.style.display = "block";
-        mensagem.textContent = "✅ Texto agora soa 100% humano!";
-      }, 1800);
+  // Render app based on auth
+  function renderApp(){
+    state = loadState(); // refresh
+    const logged = !!state.current;
+    $('auth-box').style.display = logged ? 'none' : 'block';
+    $('wallet-box').style.display = logged ? 'block' : 'none';
+    if (!logged) {
+      setAuthMsg('');
+      return;
     }
-  </script>
+    const user = state.users.find(u=>u.id===state.current) || { email: 'anon' };
+    $('user-email').innerText = user.email;
+    const w = getWallet();
+    $('saldo').innerText = money(w.balance);
+    $('cof-amt').innerText = money(w.cofrinho);
+    $('inv-amt').innerText = money(w.invests||0);
+    // banks
+    const sel = $('bank-select');
+    sel.innerHTML = ALLOWED_BANKS.map(b=>`<option>${b}</option>`).join('');
+    renderTransfers();
+    schedulePendingTransfers();
+    // investments list not shown separately; could be added.
+  }
+
+  // initial render
+  renderApp();
+
+  // expose for debugging (optional)
+  window._spay = { state, save: () => saveState(state), reload: () => { state = loadState(); renderApp(); } };
+
+})();
+</script>
 </body>
-</html>
+  </html>
